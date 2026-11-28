@@ -1,0 +1,25 @@
+# Eclipse workspace files
+.metadata/
+.classpath
+.project
+.settings/
+
+# Maven generated files
+**/target/
+
+# Spring Boot logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Compiled Java files
+*.class
+
+# Local Docker Compose configuration
+.env
