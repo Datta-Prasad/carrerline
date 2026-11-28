@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.klef.ms.sdp.dto.JobRequest;
 import com.klef.ms.sdp.dto.JobResponse;
+import com.klef.ms.sdp.dto.AdminRegistrationRequest;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.LoginResponse;
 import com.klef.ms.sdp.dto.ProfileResponse;
@@ -97,6 +98,31 @@ public class JobController {
         response.put("userId", savedUser.getId());
         response.put("username", savedUser.getUsername());
         response.put("role", savedUser.getRole());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admins")
+    public ResponseEntity<?> registerAdmin(@Valid @RequestBody AdminRegistrationRequest request) {
+        String username = request.getUsername().trim();
+        if (appUserRepository.findByUsername(username).isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Username already exists"));
+        }
+
+        AppUser admin = AppUser.builder()
+                .username(username)
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role("ADMIN")
+                .enabled(true)
+                .build();
+        AppUser savedAdmin = appUserRepository.save(admin);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Administrator registered successfully");
+        response.put("userId", savedAdmin.getId());
+        response.put("username", savedAdmin.getUsername());
+        response.put("role", savedAdmin.getRole());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

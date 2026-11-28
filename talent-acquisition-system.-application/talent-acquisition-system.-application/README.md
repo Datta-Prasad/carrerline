@@ -89,7 +89,7 @@ The Swagger UI for each service can also be opened directly using its port.
 
 JobService handles registration, login, password hashing, and JWT creation.
 Public registration supports `JOB_SEEKER` and `RECRUITER`; administrator
-accounts are never created through public registration. To bootstrap the first
+accounts cannot be created through public registration. To bootstrap the first
 administrator with Docker Compose, set both `ADMIN_USERNAME` and
 `ADMIN_PASSWORD` in `.env`. JobService creates that account once and stores its
 password as a BCrypt hash; if that username already belongs to a non-admin
@@ -101,7 +101,10 @@ rebuild and restart JobService with
 Log in at `POST /jobs/login` (or the compatibility alias
 `POST /jobs/auth/login`) to obtain a JWT. In a service's Swagger UI, select
 **Authorize** and provide the bearer token when calling protected JobService
-operations.
+operations. An authenticated administrator can create additional administrators
+with `POST /jobs/admins` using a JSON body containing `username` and `password`.
+This endpoint requires an administrator bearer token; it is not available to
+public registration or other user roles.
 
 Set a private `JWT_SECRET` of at least 32 UTF-8 bytes for tokens that remain
 valid across restarts. If it is not set, JobService uses a temporary key, which
